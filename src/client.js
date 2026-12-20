@@ -67,6 +67,29 @@ export default class UrnaDB {
         return bind(new Table(name), this.#options);
     }
 
+    async deleteTable(name) {
+        const response = await fetch(
+            `${this.#options.baseUrl()}/tables/${name}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Auth-Token": this.#options.token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                `Failed to delete table ${name}: ${result.message || response.statusText}`
+            );
+        }
+
+        return result;
+    }
+
     async documents(name) {
         const response = await fetch(
             `${this.#options.baseUrl()}/records/${name}`,

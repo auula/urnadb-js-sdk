@@ -105,6 +105,34 @@ export class Document {
         return result;
     }
 
+    async delete() {
+        const options = getBinding(this);
+
+        if (!options) {
+            throw new Error("Cannot delete without server options");
+        }
+
+        const response = await fetch(
+            `${options.baseUrl()}/records/${this.#name}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Auth-Token": options.token
+                }
+            }
+        );
+
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(
+                `Failed to delete document ${this.#name}: ${result.message || response.statusText}`
+            );
+        }
+
+        return result
+    }
+
     build() {
         return this.#document;
     }
