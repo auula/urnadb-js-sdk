@@ -49,6 +49,7 @@ export class UrnaDB {
     createTable(name: string): Promise<any>;
     claims(name: string): Claim;
     tables(name?: string): Table;
+    deleteTable(name: string): Promise<any>;
     variants(name: string): Promise<Variant>;
     documents(name: string): Promise<Document>;
     save(...items: Array<Variant | Document>): Promise<any>;

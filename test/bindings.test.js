@@ -93,12 +93,87 @@ test("should bind values returned by the client", async t => {
 });
 
 
+test("deleteTable should send DELETE /tables/users and return parsed body", async t => {
+    const original = globalThis.fetch;
+
+    t.after(() => {
+        globalThis.fetch = original;
+    });
+
+    let request;
+
+    globalThis.fetch = async (url, options = {}) => {
+        request = { url, options };
+
+        return response({
+            status: "success",
+            message: "table deleted successfully"
+        });
+    };
+
+    const db = UrnaDB.OpenConnection({
+        host: "127.0.0.1",
+        port: 2668,
+        token: "connection-secret-token"
+    });
+
+    const result = await db.deleteTable("users");
+
+    assert.equal(request.url, "http://127.0.0.1:2668/tables/users");
+    assert.equal(request.options.method, "DELETE");
+    assert.deepStrictEqual(request.options.headers, {
+        "Content-Type": "application/json",
+        "Auth-Token": "connection-secret-token"
+    });
+    assert.equal("body" in request.options, false);
+    assert.deepStrictEqual(result, {
+        status: "success",
+        message: "table deleted successfully"
+    });
+});
+
+
+test("deleteTable should throw server message on non-OK response", async t => {
+    const original = globalThis.fetch;
+
+    t.after(() => {
+        globalThis.fetch = original;
+    });
+
+    globalThis.fetch = async () => failure("table delete failed");
+
+    const db = UrnaDB.OpenConnection({
+        host: "127.0.0.1",
+        port: 2668,
+        token: "connection-secret-token"
+    });
+
+    await assert.rejects(db.deleteTable("users"), {
+        message: "Failed to delete table users: table delete failed"
+    });
+});
+
+
 function response(body) {
     return {
         ok: true,
         statusText: "OK",
         async json() {
             return body;
+        }
+    };
+}
+
+
+function failure(message, statusText = "Bad Request") {
+    return {
+        ok: false,
+        statusText,
+        async json() {
+            return {
+                status: "error",
+                message
+            };
         }
     };
 }

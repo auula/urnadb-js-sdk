@@ -14,6 +14,7 @@ export class Document {
     has(key: string): boolean;
     search(key: string): any;
     query(target: string): Promise<any>;
+    delete(): Promise<any>;
 
     // 构建方法
     build(): Record<string, any>;

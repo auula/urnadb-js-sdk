@@ -9,6 +9,8 @@ export class Variant<T = string | boolean | number | object> {
     // 服务端操作
     incr(delta?: number): Promise<number>;
 
+    delete(): Promise<any>;
+
     // 本地操作
     build(): T | null;
 }
